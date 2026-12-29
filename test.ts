@@ -49,6 +49,12 @@ let extSamples: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/svg': 'svg',
+  'image/svg+xml; charset=us-ascii': 'svg',
+  'application/msword': 'doc',
+  'application/postscript': 'ai',
+  'application/javascript': 'js',
+  'text/javascript': 'js',
+  'application/x-unknown': 'x-unknown',
   'text/html': 'html',
   'text/xml': 'xml',
 }
@@ -83,6 +89,20 @@ async function main() {
     await testMime(file).catch(error =>
       console.error('failed:', { file, error }),
     )
+  }
+  for (let file of ['x.constructor', 'a.toString', 'b.__proto__']) {
+    for (let mime of [
+      'text/plain; charset=us-ascii',
+      'application/octet-stream',
+    ]) {
+      let res = detectFilenameMime(file, mime)
+      if (res !== mime) {
+        failed = true
+        console.error(
+          `detectFilenameMime on ${file} failed: expect ${mime}, got ${res}`,
+        )
+      }
+    }
   }
   for (let mime in extSamples) {
     let ext = extSamples[mime]
