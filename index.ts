@@ -1,5 +1,5 @@
 import type { exec, spawn } from 'child_process'
-import { ext_to_mime } from './mime.types'
+import { ext_to_mime, mime_aliases } from './mime.types'
 import { mime_to_ext } from './mime.ext'
 
 export function enableTypescriptMime(mime = 'text/typescript') {
@@ -65,9 +65,8 @@ export function detectFilenameMime(
 
   if (prefix) {
     let ext = file.split('.').pop()!
-    let result = ext_to_mime[ext as 'txt']
-    if (result) {
-      mime = result + mime.slice(prefix.length)
+    if (Object.prototype.hasOwnProperty.call(ext_to_mime, ext)) {
+      mime = ext_to_mime[ext as 'txt'] + mime.slice(prefix.length)
     }
   }
   return mime
@@ -127,16 +126,14 @@ export function detectBufferMime(
  */
 export function mimeToExt(mime: string): string {
   mime = mime.split(';')[0]
-  let ext = mime_to_ext[mime as 'audio/mp4']
-  if (ext) return ext
-  let exts = Object.entries(ext_to_mime)
-    .filter(([key, value]) => value == mime)
-    .map(([key]) => key)
-  if (exts.length > 1) {
-    console.warn(`multiple extensions matched:`, { mime, exts })
+  if (Object.prototype.hasOwnProperty.call(mime_to_ext, mime)) {
+    return mime_to_ext[mime as 'audio/mp4']
   }
-  if (exts.length == 1) {
-    return exts[0]
+  for (let [ext, type] of Object.entries(ext_to_mime)) {
+    if (type === mime) return ext
+  }
+  if (Object.prototype.hasOwnProperty.call(mime_aliases, mime)) {
+    return mime_aliases[mime]
   }
   return mime.split('/').pop()!
 }
